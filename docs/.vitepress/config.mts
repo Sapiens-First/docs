@@ -9,21 +9,26 @@ import { getHandbookChapters, getSidebarGroups, PAGE_STATUSES, validateHandbookT
 import { resolveReferences } from '../../scripts/handbook-references.mjs'
 import { loadRedirects, writeRedirects } from '../../scripts/handbook-redirects.mjs'
 import { VERSION } from './version.mjs'
-import { loadDeckRegistry, publishedDecks } from '../../slides/registry.mjs'
+import { indexDecks, loadDeckRegistry } from '../../slides/registry.mjs'
 
 const base = '/'
 
-// Decks the site publishes (see scripts/build-slides.mjs); SLIDES_PREVIEW=1
-// also lists handcrafted decks that are not yet approved.
+// The slides index and module buttons only name decks whose pages were
+// built into docs/public/slides/<slug>/ (see scripts/build-slides.mjs).
+// SLIDES_PREVIEW=1 can include unapproved handcrafted decks, but only once
+// that build has written their pages. A deck JSON with no page is omitted.
 const deckRegistry = loadDeckRegistry()
-const published = new Set(publishedDecks(deckRegistry, { preview: process.env.SLIDES_PREVIEW === '1' }).map((deck) => deck.slug))
+const publishedDecksOnDisk = indexDecks(deckRegistry, {
+  preview: process.env.SLIDES_PREVIEW === '1',
+  slidesDir: join(process.cwd(), 'docs/public/slides'),
+})
 const tocEntries: { id: string; title: string; path: string }[] = JSON.parse(readFileSync(join(process.cwd(), 'handbook-data/toc.json'), 'utf8'))
 const coveredPage = (id: string) => {
   const entry = tocEntries.find((e) => e.id === id)!
   return { title: entry.title, link: '/' + entry.path.replace(/index\.md$/, '').replace(/\.md$/, '') }
 }
-const slideDecks = deckRegistry.map(({ slug, title, origin, approved, covers, lastUpdated }) => ({
-  slug, title, origin, approved, lastUpdated, covers: covers.map(coveredPage), published: published.has(slug)
+const slideDecks = publishedDecksOnDisk.map(({ slug, title, origin, approved, covers, lastUpdated }) => ({
+  slug, title, origin, approved, lastUpdated, covers: covers.map(coveredPage), published: true,
 }))
 const siteHostname = 'https://docs.sapiensfirst.org/'
 

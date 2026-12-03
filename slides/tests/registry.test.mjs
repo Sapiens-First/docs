@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { loadDeckRegistry, validateDeckMetadata, validateSlideMapping, isPublishable } from '../registry.mjs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { loadDeckRegistry, validateDeckMetadata, validateSlideMapping, isPublishable, indexDecks } from '../registry.mjs'
 
 const meta = { slug: 'demo', origin: 'handcrafted', approved: false, covers: ['demo-page'], lastUpdated: '2026-10-09' }
 const entry = (over = {}) => ({ file: 'demo.deck.json', slug: 'demo', covers: ['demo-page'], errors: [], ...over })
@@ -22,6 +25,27 @@ test('only approved handcrafted decks and generated decks publish', () => {
   assert.equal(isPublishable({ ...meta }), false)
   assert.equal(isPublishable({ ...meta, approved: true }), true)
   assert.equal(isPublishable({ ...meta, origin: 'generated' }), true)
+})
+
+test('the slides index omits decks that have no published page', () => {
+  const slidesDir = mkdtempSync(join(tmpdir(), 'slides-index-'))
+  try {
+    const registry = [
+      entry({ slug: 'leadership', origin: 'generated', approved: false }),
+      entry({ slug: 'strategy-deep-dive', origin: 'generated', approved: false }),
+      entry({ slug: 'draft', origin: 'handcrafted', approved: false }),
+      entry({ slug: 'notes-missing', origin: 'generated', approved: false }),
+    ]
+    mkdirSync(join(slidesDir, 'leadership'), { recursive: true })
+    writeFileSync(join(slidesDir, 'leadership', 'index.html'), '<!doctype html>')
+    writeFileSync(join(slidesDir, 'leadership', 'index.notes.html'), '<!doctype html>')
+    mkdirSync(join(slidesDir, 'notes-missing'), { recursive: true })
+    writeFileSync(join(slidesDir, 'notes-missing', 'index.html'), '<!doctype html>')
+    assert.deepEqual(indexDecks(registry, { slidesDir }).map(deck => deck.slug), ['leadership'])
+    assert.deepEqual(indexDecks(registry).map(deck => deck.slug), [])
+  } finally {
+    rmSync(slidesDir, { recursive: true, force: true })
+  }
 })
 
 test('page and deck must agree in both directions', () => {
