@@ -23,7 +23,7 @@ As a Sapiens First Fellow, I agree to:
 
 * **Contribute:** Aim to spend 5–10 hours per week on my Fellowship project during the term of the program, and communicate if my availability changes.
 * **Participate:** Stay in touch with my Department and participate in required check-ins.
-* **Uphold our values:** Follow the Sapiens First Core Values and Red Lines outlined at [sapiensfirst.org/learn](http://sapiensfirst.org/learn) (including no bullying, harassment, or intimidation)
+* **Uphold our values:** Follow the Sapiens First Core Values and Red Lines outlined at [docs.sapiensfirst.org](https://docs.sapiensfirst.org) (including no bullying, harassment, or intimidation)
 * **Represent Sapiens First responsibly:** Act in good faith when representing Sapiens First, and get approval before making significant commitments or public statements on behalf of the organization.
 * **Protect private information:** Keep confidential information—such as passwords, personal member data, donor information, or private communications—secure.
 * **Share my work:** Work I create specifically for Sapiens First during the Fellowship may be used, edited, published, and built upon by Sapiens First.
