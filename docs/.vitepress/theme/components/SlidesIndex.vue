@@ -2,11 +2,12 @@
 import { useData, withBase } from 'vitepress'
 import SlideLabel from './SlideLabel.vue'
 
-// Lists every deck from slides/decks/ with its origin, the handbook pages it
-// teaches, approval status and last-updated date. The data comes from
+// Lists decks that have a published /slides/<slug>/ page, with origin, the
+// handbook pages each one teaches, approval status and last-updated date.
+// Decks with no built page are omitted. The data comes from
 // themeConfig.slideDecks (docs/.vitepress/config.mts).
 const { theme } = useData()
-const decks: any[] = theme.value.slideDecks ?? []
+const decks: any[] = (theme.value.slideDecks ?? []).filter((deck: any) => deck.published)
 
 const date = (value: string) =>
   new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })

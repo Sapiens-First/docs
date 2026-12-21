@@ -77,3 +77,18 @@ export function validateSlideMapping(pages, registry) {
 
 /** Decks the site publishes. `preview` also includes handcrafted decks still awaiting approval. */
 export const publishedDecks = (registry, { preview = false } = {}) => registry.filter(entry => !entry.errors.length && (preview || isPublishable(entry)))
+
+/**
+ * Decks the slides index may list. A generated or approved deck is still
+ * omitted when `scripts/build-slides.mjs` did not write its presentation
+ * page and presenter notes under `slidesDir` (for example a generated deck
+ * withheld for unresolved findings). Those pages are what the site serves
+ * at /slides/<slug>/ and /slides/<slug>/index.notes.html.
+ */
+export function indexDecks(registry, { preview = false, slidesDir } = {}) {
+  if (!slidesDir) return []
+  return publishedDecks(registry, { preview }).filter(entry => {
+    const folder = join(slidesDir, entry.slug)
+    return existsSync(join(folder, 'index.html')) && existsSync(join(folder, 'index.notes.html'))
+  })
+}
